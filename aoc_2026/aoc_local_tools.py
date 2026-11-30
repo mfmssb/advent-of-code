@@ -1,4 +1,5 @@
-def parse_data(data_path: str) -> list:
-    with open(data_path, 'r') as file:
-        content = file.read()
-    return content.split("\n")
+from pathlib import Path
+
+
+def parse_data(data_path: str | Path) -> list[str]:
+    return Path(data_path).read_text(encoding="utf-8").splitlines()
