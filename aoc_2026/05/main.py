@@ -39,6 +39,7 @@ def button_backspace(num: int) -> int:
 
 def push_button(button: str, num: int) -> int:
     button_stripped = button.replace("[", "").replace("]", "")
+
     if "*" in button_stripped:
         to_mult = int(button_stripped.replace("*", ""))
         return button_times(num, to_mult)
@@ -84,35 +85,35 @@ print("Part 1:", sum(all_nums))
 
 
 # %%
-tests = {
-    1: "[9] [oct] [bksp]",
-    2: "[9] [/2] [/2]",
-    4: "[9] [/2]",
-    5: "[9] [oct] [/2]",
-    8: "[9] [*9] [bksp]",
-    9: "[9]",
-    11: "[9] [oct]",
-    13: "[9] [oct] [oct]",
-    36: "[9] [/2] [*9]",
-    40: "[9] [*9] [/2]",
-    49: "[9] [9] [/2]",
-    81: "[9] [*9]",
-    89: "[9] [*9] [1->9]",
-    99: "[9] [9]",
-    119: "[9] [oct] [9]",
-    121: "[9] [*9] [oct]",
-    143: "[9] [9] [oct]",
-    729: "[9] [*9] [*9]",
-    819: "[9] [*9] [9]",
-    891: "[9] [9] [*9]",
-    999: "[9] [9] [9]"
-}
+# Part 2
+# Consider each reachable number as a key in a dictionary
+# The corresponding values (children) are all numbers obtainable with the available buttons
+# Build all reachable numbers by adding these to a dynamic stack
 
-for ans, bs in tests.items():
-    bs_list = bs.split(" ")
-    start_num = 0
-    current_num = start_num
-    for b in bs_list:
-        current_num = push_button(b, current_num)
-    assert current_num == ans
-    print(f"{bs:20}{ans:4}  OK!")
+def build_graph(start_node: int):
+    graph = {}
+    visited = set()
+    stack = [start_node]
+
+    while stack:
+        node = stack.pop()
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+
+        children = [push_button(b, node) for b in buttons]
+
+        trimmed_children = [c for c in children if len(str(c)) <= 4]
+
+        graph[node] = trimmed_children
+
+        stack.extend(trimmed_children)
+    return graph
+
+# %%
+graph = build_graph(0)
+
+print("Part 2:", sum(graph.keys()))
+# %%
